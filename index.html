@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ABSYON - Tarjeta Digital</title>
+  <meta name="description" content="Contacto, servicios y portfolio de Juan David Torres Ribeiro, Fundador de ABSYON.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    /* Estilos base consistentes con ABSYON.HTML */
+    :root{
+      --bg-color: #050510;       /* Negro azulado profundo */
+      --neon-blue: #00f3ff;      /* Cian eléctrico */
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(0, 243, 255, 0.2);
+      --text-main: #ffffff;
+      --text-muted: #a0a0b0;
+    }
+    
+    * { box-sizing:border-box; margin: 0; padding: 0; }
+    
+    body{
+      font-family: 'Exo 2', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      margin: 0;
+      padding: 24px;
+      overflow-x: hidden; /* Evitar scroll horizontal por el canvas */
+    }
+
+    /* Canvas 3D en la esquina */
+    #canvas-container {
+      position: fixed; /* Fijo en la esquina */
+      top: 10px;
+      right: 10px;
+      width: 150px;
+      height: 150px;
+      z-index: 0; /* Detrás del contenido */
+      opacity: 0.4;
+    }
+    
+    /* Contenedor principal, centrado y optimizado para móvil */
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      text-align: center;
+      position: relative; /* Para que esté por encima del canvas */
+      z-index: 10;
+    }
+    
+    /* Perfil */
+    .profile-pic {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 3px solid var(--neon-blue);
+      margin-bottom: 16px;
+      object-fit: cover;
+      box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+      background-color: var(--bg-color); /* Fondo para el placeholder */
+    }
+    
+    h1 {
+      margin: 0 0 4px 0;
+      font-size: 26px;
+      color: var(--text-main);
+    }
+    
+    .title {
+      font-size: 18px;
+      color: var(--neon-blue);
+      font-weight: 500;
+      margin: 0 0 24px 0;
+    }
+    
+    /* Botón principal: Guardar Contacto */
+    .btn-save {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background-color: var(--neon-blue);
+      color: #000; /* Texto negro para contraste */
+      font-weight: 700;
+      padding: 16px 20px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 16px;
+      margin-bottom: 24px;
+      transition: all 0.2s ease;
+      box-shadow: 0 0 20px var(--neon-blue);
+    }
+    .btn-save:hover {
+      opacity: 0.9;
+      transform: scale(1.02);
+    }
+    
+    /* Iconos de acceso rápido */
+    .quick-links {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 24px;
+    }
+    .quick-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+    .quick-link svg {
+      width: 28px;
+      height: 28px;
+    }
+    .quick-link:hover {
+      color: var(--neon-blue);
+    }
+    
+    /* --- Estilos de Pestañas (Tabs) --- */
+    .tabs {
+      display: flex;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background-color: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap; 
+    }
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+    .tab-btn.active {
+      background-color: var(--neon-blue);
+      color: #000;
+      box-shadow: 0 0 15px var(--neon-blue);
+    }
+
+    .tab-panes {
+      position: relative;
+    }
+    .tab-pane {
+      display: none; /* Ocultar todos por defecto */
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: left;
+    }
+    .tab-pane.active {
+      display: block; /* Mostrar solo el activo */
+    }
+    /* --- Fin de Estilos de Pestañas --- */
+
+    h2 {
+      margin: 0 0 12px 0;
+      font-size: 18px;
+      color: var(--text-main);
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: 8px;
+    }
+    
+    .card p {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin: 0 0 16px 0;
+    }
+    
+    /* Estilos para la lista de servicios */
+    .service-list {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 0 0;
+    }
+    .service-list li {
+      font-size: 15px;
+      color: var(--text-muted);
+      padding-left: 28px;
+      position: relative;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .service-list li::before {
+      content: '>';
+      position: absolute;
+      left: 0;
+      top: 1px;
+      color: var(--neon-blue);
+      font-weight: 700;
+      font-size: 16px;
+    }
+    
+    /* Estilos para la lista de contacto */
+    .contact-list {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 0 0;
+    }
+    .contact-list li {
+      font-size: 15px;
+      color: var(--text-muted);
+      padding-left: 32px;
+      position: relative;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .contact-list li::before {
+      position: absolute;
+      left: 0;
+      top: 0px;
+      font-size: 18px;
+    }
+    .contact-list li.whatsapp::before { content: '💬'; }
+    .contact-list li.email::before { content: '📧'; }
+    .contact-list li.horario::before { content: '🕒'; }
+    
+    footer {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 24px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container"></div>
+
+  <div class="container">
+    
+    <img src="https://placehold.co/120x120/050510/00f3ff?text=JD" alt="Foto de perfil" class="profile-pic" id="profilePic">
+    
+    <h1>Juan David Torres Ribeiro</h1>
+    <p class="title">Fundador de ABSYON & Socio Tecnológico</p>
+
+    <a href="contacto.vcf" class="btn-save" download="JuanDavid_ABSYON.vcf">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+        <path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414.05 3.555ZM0 4.697v7.104l5.803-3.558L0 4.697ZM6.761 8.83l-6.57 4.026A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.026L8 9.586l-1.239-.757Zm3.436-.586L16 11.801V4.697l-5.803 3.546Z"/>
+      </svg>
+      Guardar Contacto
+    </a>
+
+    <div class="quick-links">
+      <a href="https://wa.me/34632452444" target="_blank" class="quick-link">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.61 15.34 3.47 16.8L2 22L7.33 20.62C8.75 21.41 10.36 21.82 12.04 21.82C17.5 21.82 21.95 17.37 21.95 11.91C21.95 6.45 17.5 2 12.04 2ZM16.57 14.99C16.31 15.25 15.31 15.74 15 15.82C14.69 15.9 13.9 16.03 13.39 15.82C12.88 15.61 12.13 15.35 11.23 14.5C10.15 13.48 9.33 12.21 9.1 11.9C8.87 11.59 8.98 11.45 9.11 11.32C9.25 11.19 9.41 11.03 9.56 10.88C9.71 10.73 9.76 10.63 9.89 10.37C10.02 10.11 9.97 9.89 9.92 9.76C9.86 9.63 9.26 8.09 9 7.54C8.74 6.99 8.48 7.04 8.28 7.03C8.08 7.02 7.88 7.02 7.68 7.02C7.48 7.02 7.15 7.09 6.87 7.35C6.59 7.61 5.92 8.24 5.92 9.26C5.92 10.28 6.89 11.25 7.02 11.4C7.15 11.55 9.24 14.77 12.39 16.3C15.54 17.83 15.9 17.29 16.2 17.21C16.5 17.13 17.24 16.73 17.47 16.47C17.7 16.21 17.7 15.98 17.65 15.87C17.6 15.76 17.55 15.71 17.31 15.58C17.07 15.45 16.83 15.23 16.57 14.99Z"/></svg>
+        <span>WhatsApp</span>
+      </a>
+      <a href="mailto:contacto@absyon.es" class="quick-link">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0l-8 5l-8-5h16zm0 12H4V8l8 5l8-5v10z"/></svg>
+        <span>Email</span>
+      </a>
+      <a href="https://www.absyon.es" target="_blank" class="quick-link">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93c0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1h-3v-1h2c.55 0 1-.45 1-1V8h1c1.1 0 2-.9 2-2V5.05c1.61 1.3 2.78 3.2 2.96 5.3c-.02 2.76-1.5 5.25-3.06 6.91z"/></svg>
+        <span>Mi Web</span>
+      </a>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="soluciones">Soluciones</button>
+      <button class="tab-btn" data-tab="quien-soy">Quién Soy</button>
+      <button class="tab-btn" data-tab="contacto">Contacto</button>
+    </div>
+
+    <div class="tab-panes">
+      
+      <div id="soluciones" class="tab-pane active">
+        <h2>Ecosistema Digital</h2>
+        <ul class="service-list">
+          <li>Diseño y Programación Web</li>
+          <li>Integración de IA (Chatbots/etc)</li>
+          <li>Optimización Google Business</li>
+          <li>Configuración WhatsApp Business</li>
+          <li>Asesoría Instagram Pro</li>
+          <li>Sistemas de Reservas y Menús QR</li>
+        </ul>
+      </div>
+
+      <div id="quien-soy" class="tab-pane">
+        <h2>Mi Misión</h2>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+          Soy Juan David. Con una formación sólida en informática y telecomunicaciones,
+          mi misión es simple: usar la tecnología para que los negocios locales
+          puedan competir y ganar.
+        </p>
+        <p style="color: var(--text-muted); line-height: 1.6; margin-top: 10px;">
+          Con ABSYON, no contratas una agencia fantasma. Me contratas a mí.
+        </p>
+      </div>
+      
+      <div id="contacto" class="tab-pane">
+        <h2>Contacto y Horario</h2>
+        <ul class="contact-list">
+          <li class="whatsapp"><strong>WhatsApp:</strong> +34 632 452 444</li>
+          <li class="email"><strong>Email:</strong> contacto@absyon.es</li>
+          <li class="horario"><strong>Horario:</strong> Lunes a Viernes, 10:00 – 18:00</li>
+        </ul>
+      </div>
+      
+    </div>
+    
+    <footer>
+      © <span id="year"></span> ABSYON.
+    </footer>
+
+  </div>
+
+  <script>
+    // --- Script para las Pestañas ---
+    document.addEventListener('DOMContentLoaded', () => {
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabPanes = document.querySelectorAll('.tab-pane');
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const targetTab = button.getAttribute('data-tab');
+
+                // Actualizar botones
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+
+                // Actualizar paneles
+                tabPanes.forEach(pane => {
+                    if (pane.id === targetTab) {
+                        pane.classList.add('active');
+                    } else {
+                        pane.classList.remove('active');
+                    }
+                });
+            });
+        });
+    });
+    
+    // Poner el año en el footer
+    document.getElementById('year').textContent = new Date().getFullYear();
+    
+  </script>
+
+  <script>
+    // Configuración de la escena 3D
+    const scene = new THREE.Scene();
+    const container3d = document.getElementById('canvas-container');
+    const width = 150;
+    const height = 150;
+
+    const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    
+    if (container3d) {
+        renderer.setSize(width, height);
+        container3d.appendChild(renderer.domElement);
+
+        // Crear la figura (Icosaedro Wireframe) - Más pequeño
+        const geometry = new THREE.IcosahedronGeometry(3, 1);
+        const material = new THREE.MeshBasicMaterial({ 
+            color: 0x00f3ff, // Color Cian
+            wireframe: true,
+            transparent: true,
+            opacity: 1.0 // Más opaco ya que el contenedor es sutil
+        });
+        const sphere = new THREE.Mesh(geometry, material);
+        scene.add(sphere);
+
+        // Posición de la cámara - Más cerca
+        camera.position.z = 7;
+
+        // Animación
+        function animate() {
+            requestAnimationFrame(animate);
+            // Rotación lenta
+            sphere.rotation.x += 0.005;
+            sphere.rotation.y += 0.005;
+            renderer.render(scene, camera);
+        }
+        animate();
+    }
+  </script>
+
+</body>
+</html>
